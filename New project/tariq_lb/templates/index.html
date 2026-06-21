@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Report and map road damage across Lebanon.">
+    <title>Tariq.lb | Lebanon Road Reports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="Tariq.lb home">
+            <span class="brand-mark">T</span>
+            <span>Tariq<span class="brand-dot">.lb</span></span>
+        </a>
+        <a class="nav-link" href="{{ url_for('admin') }}">Admin dashboard</a>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">SMARTER ROADS FOR LEBANON</p>
+                <h1>Spot road damage.<br><span>Put it on the map.</span></h1>
+                <p class="hero-text">Upload a road photo and Tariq.lb will detect damage, estimate its severity, and add it to the live community map.</p>
+                <div class="feature-row" aria-label="How Tariq.lb works">
+                    <span>01 Upload</span>
+                    <span>02 Detect</span>
+                    <span>03 Map</span>
+                </div>
+            </div>
+
+            <div class="upload-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="eyebrow">NEW REPORT</p>
+                        <h2>Upload a road photo</h2>
+                    </div>
+                    <span class="camera-icon" aria-hidden="true">+</span>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
+                <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="upload-form">
+                    <label class="file-drop" for="image-input">
+                        <span class="upload-symbol">↑</span>
+                        <strong id="file-label">Choose a road image</strong>
+                        <span>JPG, PNG, or WebP · max 10 MB</span>
+                        <input id="image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    </label>
+
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+
+                    <div class="location-readout">
+                        <span class="location-pin">●</span>
+                        <div>
+                            <strong>Location</strong>
+                            <p id="location-status">If the photo has no GPS, click the map below.</p>
+                        </div>
+                    </div>
+
+                    <button class="primary-button" type="submit">Analyze and submit report <span>→</span></button>
+                </form>
+            </div>
+        </section>
+
+        <section class="map-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">LIVE ROAD CONDITIONS</p>
+                    <h2>Reports across Lebanon</h2>
+                </div>
+                <div class="legend" aria-label="Severity legend">
+                    <span><i class="dot low"></i>Low</span>
+                    <span><i class="dot medium"></i>Medium</span>
+                    <span><i class="dot high"></i>High</span>
+                </div>
+            </div>
+            <p class="map-help">Click anywhere on the map to set a manual location for your upload.</p>
+            <div id="map" aria-label="Map of road condition reports"></div>
+        </section>
+    </main>
+
+    <footer>
+        <span>Tariq.lb MVP</span>
+        <span>Built for safer roads in Lebanon.</span>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+</body>
+</html>
+
